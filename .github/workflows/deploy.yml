@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Verify imports
+        run: |
+          python -c "from src.elo import compute_elo_ratings; print('elo: OK')"
+          python -c "from src.features import build_features; print('features: OK')"
+          python -c "from src.model import train, evaluate; print('model: OK')"
+          python -c "from src.analysis import motion_bias_analysis; print('analysis: OK')"
+
+      - name: Run unit tests
+        run: |
+          python -c "
+          import pandas as pd
+          import numpy as np
+          from src.elo import expected_win_probability, update_elo, compute_elo_ratings
+
+          # Test expected win probability
+          assert abs(expected_win_probability(1500, 1500) - 0.5) < 1e-6
+          assert expected_win_probability(1600, 1400) > 0.5
+          print('PASS: expected_win_probability')
+
+          # Test Elo update
+          new_elo = update_elo(1500, 0.5, 1.0)
+          assert new_elo == 1516.0
+          print('PASS: update_elo')
+
+          # Test full pipeline with synthetic data
+          df = pd.DataFrame({
+              'Tournament': ['WSDC 2024'] * 4,
+              'Motion': ['Test motion'] * 4,
+              'Round': ['1', '1', '2', '2'],
+              'Prop': ['TeamA', 'TeamC', 'TeamA', 'TeamB'],
+              'Opp': ['TeamB', 'TeamD', 'TeamC', 'TeamD'],
+              'Prop_Win': [1, 0, 1, 0],
+              'Adjudicators': ['Judge'] * 4,
+          })
+          result_df, ratings = compute_elo_ratings(df)
+          assert 'prop_elo' in result_df.columns
+          assert 'elo_diff' in result_df.columns
+          assert len(ratings) == 4
+          print('PASS: compute_elo_ratings')
+
+          print('All tests passed.')
+          "
+
+      - name: Lint check
+        run: |
+          pip install ruff
+          ruff check src/ train.py app.py --select E,F --ignore E501
