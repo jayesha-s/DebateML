@@ -1,5 +1,4 @@
 import os
-import numpy as np
 import joblib
 from sklearn.metrics import accuracy_score, roc_auc_score, classification_report
 
@@ -22,7 +21,6 @@ def _build_classifier(params=None):
     if params:
         default_params.update(params)
 
-    # try xgboost first, fall back to sklearn if not installed
     try:
         from xgboost import XGBClassifier
         return XGBClassifier(**default_params)
@@ -70,7 +68,7 @@ def save_model(model, feature_names):
 
 def load_model():
     if not os.path.exists(MODEL_PATH):
-        raise FileNotFoundError(f"No trained model at {MODEL_PATH}. Run train.py first.")
+        raise FileNotFoundError(f"No trained model at {MODEL_PATH} -- run train.py first")
     model = joblib.load(MODEL_PATH)
     meta = joblib.load(META_PATH)
     return model, meta["feature_names"]

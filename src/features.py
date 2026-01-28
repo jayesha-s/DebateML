@@ -1,5 +1,4 @@
 import re
-import pandas as pd
 import numpy as np
 from sklearn.model_selection import train_test_split
 
@@ -28,13 +27,10 @@ def _extract_year(tournament):
 
 
 def build_features(df, embeddings):
-    """Combines elo features, motion embeddings, and some hand-crafted
-    features into one big feature matrix. Returns X, y, feature_names."""
     df = df.copy()
 
     elo_features = df[["prop_elo", "opp_elo", "elo_diff", "prop_expected_win"]].values
 
-    # extra features I thought might be useful
     round_numbers = df["Round"].apply(_extract_round_number).values.reshape(-1, 1)
     is_elim = df["Round"].apply(lambda r: 1 if r.strip() in ELIM_ROUNDS else 0).values.reshape(-1, 1)
     motion_word_count = df["Motion"].apply(lambda m: len(str(m).split())).values.reshape(-1, 1)

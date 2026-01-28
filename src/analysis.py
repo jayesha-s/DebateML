@@ -1,11 +1,9 @@
 import pandas as pd
-import numpy as np
 
 DEFAULT_ELO = 1500
 
 
 def motion_bias_analysis(df):
-    """Compares actual prop win rate vs elo-expected to find biased motions."""
     results = []
     for motion, group in df.groupby("Motion"):
         n = len(group)
@@ -33,7 +31,6 @@ def motion_bias_analysis(df):
 
 
 def find_upsets(df, threshold=0.3):
-    """Finds debates where the underdog won (low expected win prob)."""
     upsets = []
     for _, row in df.iterrows():
         prop_exp = row["prop_expected_win"]
@@ -61,7 +58,6 @@ def find_upsets(df, threshold=0.3):
 
 
 def team_performance_summary(df, team):
-    """Gets overall stats for a team across all their debates."""
     as_prop = df[df["Prop"].str.strip() == team]
     as_opp = df[df["Opp"].str.strip() == team]
 
@@ -87,7 +83,6 @@ def team_performance_summary(df, team):
 
 
 def year_over_year_comparison(df):
-    """Compares how teams did across different tournament years."""
     df = df.copy()
     df["year"] = df["Tournament"].str.extract(r"(\d{4})").astype(int)
 
