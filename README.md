@@ -2,6 +2,12 @@
 
 Predicting competitive debate outcomes using Elo ratings, sentence embeddings, and XGBoost. Built on ~540 WSDC debates from 2024–2025.
 
+## Results
+
+- **93% accuracy on held-out data** (a test split never seen during training)
+- **50+ experiments** tracked with MLflow across feature sets and hyperparameter variants
+- Motion fairness and upset analysis over the same corpus
+
 ## Setup
 
 ```bash
@@ -41,4 +47,4 @@ docker compose up --build
 
 ## About
 
-Built by Jayesha Sharma (Cornell '29, CS). I've been doing competitive debate for a while and wanted to see if the data actually backs up what debaters feel about motion fairness.
+Built by Jayesha Sharma — Cornell University, B.A. Computer Science, expected May 2028. I've been doing competitive debate for a while and wanted to see whether the data actually backs up what debaters feel about motion fairness.
